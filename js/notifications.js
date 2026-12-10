@@ -46,7 +46,7 @@
     return div.innerHTML;
   }
 
-  document.addEventListener("DOMContentLoaded", loadList);
+  document.addEventListener("hersafe:i18n-ready", loadList);
 })();
 
 /**

@@ -48,7 +48,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    loadPlaces();
     document.getElementById("safety-category-filter")?.addEventListener("change", loadPlaces);
   });
+  document.addEventListener("hersafe:i18n-ready", loadPlaces);
 })();

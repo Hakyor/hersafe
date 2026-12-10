@@ -295,10 +295,15 @@
     return div.innerHTML;
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    initMap();
+  document.addEventListener("hersafe:i18n-ready", () => {
     loadIncidents();
     loadAlerts();
+    if (safePlacesLayer && map && map.hasLayer(safePlacesLayer)) loadSafePlaces();
+    if (streetRatingsLayer && map && map.hasLayer(streetRatingsLayer)) loadStreetRatings();
+  });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    initMap();
     initLayerToggles();
     initRoutePlanner();
     document.getElementById("filter-type")?.addEventListener("change", loadIncidents);

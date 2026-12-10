@@ -55,5 +55,5 @@
     }
   }
 
-  document.addEventListener("DOMContentLoaded", load);
+  document.addEventListener("hersafe:i18n-ready", load);
 })();

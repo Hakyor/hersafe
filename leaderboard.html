@@ -27,14 +27,18 @@
 
 <main id="main" class="container section" style="max-width:560px">
   <div class="section-head">
-    <h1 data-i18n="profile.points">Points</h1>
-    <p class="hint">Top community contributors</p>
+    <h1 data-i18n="leaderboard.title">Leaderboard</h1>
+    <p class="hint" data-i18n="leaderboard.subtitle">Top community contributors</p>
   </div>
   <div id="leaderboard-list" class="card">
     <div class="skeleton skeleton-line"></div>
     <div class="skeleton skeleton-line short"></div>
   </div>
 </main>
+
+<footer class="site-footer">
+  <div class="container"></div>
+</footer>
 
 <script src="js/icons.js"></script>
 <script src="js/theme.js"></script>
@@ -44,28 +48,34 @@
 <script src="js/api.js"></script>
 <script src="js/auth.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", async () => {
-  const list = document.getElementById("leaderboard-list");
-  try {
-    const rows = await HerSafeAPI.getLeaderboard();
-    if (!rows.length) {
-      list.innerHTML = `<p class="empty-state" data-i18n="common.no_results">Nothing here yet.</p>`;
-      return;
-    }
-    const medals = ["🥇", "🥈", "🥉"];
-    list.innerHTML = rows
-      .map((r, i) => `
+(function () {
+  function esc(v) { const d = document.createElement("div"); d.textContent = v == null ? "" : String(v); return d.innerHTML; }
+  async function load() {
+    const list = document.getElementById("leaderboard-list");
+    try {
+      const rows = await HerSafeAPI.getLeaderboard();
+      if (!rows.length) {
+        list.innerHTML = `<p class="empty-state" data-i18n="common.no_results">Nothing here yet.</p>`;
+        return;
+      }
+      const medals = ["🥇", "🥈", "🥉"];
+      const pts = HerSafeI18n.t("leaderboard.pts", "pts");
+      list.innerHTML = rows
+        .map((r, i) => `
         <div class="rating-row">
-          <span>${medals[i] || (i + 1) + "."} ${r.name}</span>
-          <strong>${r.points} pts</strong>
+          <span>${medals[i] || (i + 1) + "."} ${esc(r.name)}</span>
+          <strong>${esc(r.points)} ${esc(pts)}</strong>
         </div>`)
-      .join("");
-  } catch (err) {
-    list.innerHTML = `<p class="empty-state">${err.message}</p>`;
+        .join("");
+    } catch (err) {
+      list.innerHTML = `<p class="empty-state">${esc(err.message)}</p>`;
+    }
   }
-});
+  document.addEventListener("hersafe:i18n-ready", load);
+})();
 </script>
 <script src="js/site-footer.js"></script>
+<script src="js/notifications.js"></script>
 <script src="js/header-controls.js"></script>
 <script src="js/bottom-nav.js"></script>
 </body>

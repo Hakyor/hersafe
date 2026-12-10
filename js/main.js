@@ -53,8 +53,7 @@
     return div.innerHTML;
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    initNav();
+  document.addEventListener("hersafe:i18n-ready", () => {
     loadHomeStats();
     loadRecentReports();
   });

@@ -29,6 +29,7 @@
     check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.5 2.5L16 9.3"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
     phone: '<path d="M6 3h3l1.5 4.5-2 1.5a11 11 0 0 0 5 5l1.5-2L19 13.5v3a1.5 1.5 0 0 1-1.6 1.5A15 15 0 0 1 4.5 4.6 1.5 1.5 0 0 1 6 3Z"/>',
+    chat: '<path d="M4 5.5h16a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H10l-4.5 3.5V17H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1Z"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/>',
     camera: '<rect x="3" y="6" width="18" height="14" rx="3.5"/><circle cx="12" cy="13" r="3.6"/><circle cx="17.2" cy="9.6" r=".6" fill="currentColor"/>',
     briefcase: '<rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5"/><path d="M3 13h18"/>',
@@ -66,4 +67,10 @@
   }
 
   window.HerSafeIcons = { get, names: Object.keys(P) };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("[data-icon]").forEach(function (el) {
+      el.innerHTML = get(el.getAttribute("data-icon"), 24);
+    });
+  });
 })();

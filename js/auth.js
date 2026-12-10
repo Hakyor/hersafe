@@ -77,8 +77,7 @@
       if (actions.querySelector("[data-header-auth]")) return; // already injected
       const link = document.createElement("a");
       link.setAttribute("data-header-auth", "");
-      link.className = "btn btn-ghost";
-      link.style.cssText = "padding:8px 14px;min-height:auto;font-size:0.85rem;";
+      link.className = "btn btn-ghost header-auth-btn";
       // Insert before the theme toggle so it reads first, left-to-right or
       // right-to-left depending on the page direction.
       const themeBtn = actions.querySelector("[data-action='toggle-theme']");
@@ -94,10 +93,10 @@
     document.querySelectorAll("[data-header-auth]").forEach((link) => {
       if (signedIn && user) {
         link.href = "profile.html";
-        link.textContent = "👤 " + user.name.split(" ")[0];
+        link.textContent = user.name.split(" ")[0];
       } else {
         link.href = "auth.html";
-        link.textContent = HerSafeI18n && HerSafeI18n.t ? HerSafeI18n.t("auth.sign_in") : "Sign In";
+        link.textContent = (window.HerSafeI18n && HerSafeI18n.t("auth.sign_in")) || "Sign In";
       }
     });
   }
@@ -121,6 +120,10 @@
 
     injectHeaderAuthButton();
   }
+
+  document.addEventListener("hersafe:i18n-ready", () => {
+    if (typeof refreshHeaderAuthButton === "function") refreshHeaderAuthButton();
+  });
 
   document.addEventListener("DOMContentLoaded", () => {
     // Runs after bottom-nav.js injects the drawer (same DOMContentLoaded

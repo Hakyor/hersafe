@@ -1,7 +1,32 @@
 {
   "meta": {
     "title": "HerSafe — Community Safety Platform",
-    "description": "Report harassment anonymously, explore community safety data, and stay informed with HerSafe."
+    "description": "Report harassment anonymously, explore community safety data, and stay informed with HerSafe.",
+    "pages": {
+      "home": "HerSafe — Community Safety Platform",
+      "about": "About — HerSafe",
+      "admin": "Admin — HerSafe",
+      "auth": "Sign In — HerSafe",
+      "campaigns": "Campaigns — HerSafe",
+      "contact": "Contact — HerSafe",
+      "guide": "Safety Guide — HerSafe",
+      "leaderboard": "Leaderboard — HerSafe",
+      "map": "Safety Map — HerSafe",
+      "notifications": "Notifications — HerSafe",
+      "online-safety": "Online Safety — HerSafe",
+      "privacy": "Privacy Policy — HerSafe",
+      "profile": "My Profile — HerSafe",
+      "report": "Report an Incident — HerSafe",
+      "safety": "Safety Hub — HerSafe",
+      "statistics": "Statistics — HerSafe",
+      "street-details": "Street Details — HerSafe",
+      "street-rating": "Rate a Street — HerSafe",
+      "suggest-help-place": "Suggest a Help Place — HerSafe",
+      "support": "After Harassment — HerSafe",
+      "terms": "Terms — HerSafe",
+      "blackmail": "Blackmail Help — HerSafe",
+      "volunteer": "Volunteer — HerSafe"
+    }
   },
   "nav": {
     "home": "Home",
@@ -27,7 +52,9 @@
     "section_explore": "Explore",
     "section_community": "Community",
     "section_resources": "Safety Resources",
-    "section_more": "More"
+    "section_more": "More",
+    "blackmail": "Blackmail Help",
+    "volunteer": "Volunteer"
   },
   "home": {
     "hero_eyebrow": "Anonymous. Encrypted intent. Community-owned.",
@@ -47,7 +74,8 @@
     "recent_empty": "No reports yet in this area.",
     "map_preview_title": "Community safety map",
     "map_preview_body": "Green, amber, and red markers reflect aggregated, anonymous report density — never individual identities.",
-    "view_full_map": "Open full map"
+    "view_full_map": "Open full map",
+    "cta_blackmail": "Being blackmailed? Get help now"
   },
   "report": {
     "title": "Report an incident",
@@ -195,7 +223,9 @@
     "add": "Add",
     "submit": "Submit",
     "optional": "optional",
-    "no_results": "Nothing here yet."
+    "no_results": "Nothing here yet.",
+    "switch_language": "Switch language",
+    "skip": "Skip to content"
   },
   "categories": {
     "police": "Police Station",
@@ -315,15 +345,13 @@
   },
   "contact": {
     "title": "Contact",
-    "subtitle": "Questions, feedback, or partnership ideas — reach out.",
+    "subtitle": "Questions, feedback, or want to volunteer? Email us or message us on Instagram.",
     "email": "Email",
-    "phone": "Phone",
-    "instagram": "Instagram",
-    "portfolio": "Portfolio",
+    "instagram": "Instagram (DMs)",
     "send_email": "Send Email",
-    "open_instagram": "Open Instagram",
-    "call_phone": "Call",
-    "visit_portfolio": "Visit Portfolio"
+    "open_instagram": "Message on Instagram",
+    "note": "We reply to emails and Instagram DMs. If you are in danger right now, call emergency services: 122.",
+    "name_role": "HerSafe — creator & maintainer"
   },
   "auth": {
     "continue_guest": "Continue as Guest",
@@ -459,5 +487,74 @@
     "dont_2": "Don't confront, message, or try to expose the person responsible yourself.",
     "dont_3": "Don't download or redistribute content that was shared without consent.",
     "dont_4": "Don't assume you have to handle it alone — support is always okay to ask for."
+  },
+  "blackmail": {
+    "title": "Being blackmailed? You are not alone",
+    "subtitle": "Follow these steps in order. Blackmail is a crime — you are the victim, not the one at fault.",
+    "badge": "Online blackmail",
+    "step1_title": "Don't reply to the blackmailer, and don't send money",
+    "step1_body": "Any response to their demands will most likely make them ask for more.",
+    "step2_title": "Keep all the evidence",
+    "step2_body": "Take screenshots of everything, including:",
+    "ev1": "The messages.",
+    "ev2": "The account name.",
+    "ev3": "The account link.",
+    "ev4": "The photos or videos they are threatening you with.",
+    "ev5": "The phone number (if there is one).",
+    "step3_title": "Report to the Egyptian Cybercrime Police",
+    "step3_body": "Through the General Department for Combating Computer and Information Network Crimes.",
+    "numbers": "Contact numbers:",
+    "hotline": "108 (hotline)",
+    "police": "Or report through the police on 122.",
+    "call": "Call",
+    "step4_title": "If you're afraid the photos or videos will spread online",
+    "step4_body": "Use these websites:",
+    "takeitdown": "Take It Down",
+    "takeitdown_body": "A service that helps stop private images from being shared online.",
+    "stopncii": "StopNCII.org",
+    "stopncii_body": "A global service that creates a digital fingerprint of images to help stop them spreading on platforms like Facebook and Instagram.",
+    "open_site": "Open website",
+    "step5_title": "You can also ask the Speak Up page for help",
+    "step5_body": "The page supports victims of blackmail and harassment and guides them on how to report safely.",
+    "important_title": "Very important",
+    "important_1": "Blackmail is a crime punishable by law.",
+    "important_2": "You are not at fault, no matter what happened.",
+    "share_note": "If you find this information important, save it and share it — it could help someone who needs it.",
+    "share": "Share this page",
+    "copied": "Link copied",
+    "need_us": "Need to talk to someone?",
+    "contact_us": "Contact us"
+  },
+  "volunteer": {
+    "title": "Volunteer with HerSafe",
+    "subtitle": "HerSafe is a community project, and every bit of help counts — however small.",
+    "ways_title": "How can you help?",
+    "video_title": "Make a video about the website",
+    "video_body": "Record a short video (Reels, TikTok or YouTube) introducing HerSafe and showing people how to use it.",
+    "share_title": "Spread the word",
+    "share_body": "Share the website with friends, family, at university and at work — especially the blackmail help page.",
+    "design_title": "Design & writing",
+    "design_body": "If you design, write awareness content or translate, we need you.",
+    "dev_title": "Development & testing",
+    "dev_body": "The site is open source. If you code or test websites, help us improve it.",
+    "data_title": "Help places",
+    "data_body": "Add help places near you (police stations, hospitals, pharmacies) from the suggest-a-place page.",
+    "other_title": "Any other way",
+    "other_body": "Have another idea? Tell us — we'd love to hear it.",
+    "how_title": "How to get in touch",
+    "how_body": "Send us an email or an Instagram DM saying you'd like to volunteer and how you'd like to help. If you made a video, send us the link.",
+    "email_btn": "Send an email",
+    "ig_btn": "DM on Instagram",
+    "video_tips_title": "Video ideas",
+    "tip1": "Explain anonymous reporting and how the site protects your identity.",
+    "tip2": "Show the safety map and how to rate a street.",
+    "tip3": "Mention the blackmail help page and emergency numbers.",
+    "tip4": "Never share anyone's data or photos, and don't name individuals.",
+    "thanks": "Thank you for thinking of helping — every step makes the street safer."
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "subtitle": "Top community contributors",
+    "pts": "pts"
   }
 }

@@ -1,97 +1,162 @@
 /**
  * HerSafe i18n
- * Loads translation JSON files and applies them to any element carrying
- * data-i18n="dot.path" (text content) or data-i18n-placeholder="dot.path".
- * No text is ever hardcoded in HTML beyond fallback skeletons.
+ *
+ * - Applies translations to [data-i18n], [data-i18n-placeholder],
+ *   [data-i18n-aria-label] and [data-i18n-title].
+ * - Sets lang/dir immediately (before first paint) so there is no
+ *   LTR/RTL flash.
+ * - Watches the DOM, so anything injected later (nav, drawer, footer,
+ *   API-rendered lists) is translated automatically.
+ * - Fires "hersafe:i18n-ready" on first load AND on every language
+ *   change. Page scripts that render data listen to this event instead
+ *   of DOMContentLoaded, so they always render in the right language and
+ *   re-render when the language is switched.
  */
 (function () {
   const SUPPORTED = ["en", "ar"];
   const RTL_LANGS = ["ar"];
   const STORAGE_KEY = "hersafe:lang";
+  const cache = {};
+  let observer = null;
+  let applying = false;
 
-  function getPath(base) {
-    // Resolve translations path relative to the page, works for GitHub Pages subpaths.
+  function baseUrl() {
     const script = document.currentScript || document.querySelector('script[src*="i18n.js"]');
-    const srcDir = script ? script.src.replace(/js\/i18n\.js.*$/, "") : "./";
-    return srcDir + "translations/" + base + ".json";
+    const src = script ? script.getAttribute("src") || "" : "js/i18n.js";
+    const a = document.createElement("a");
+    a.href = src;
+    return a.href.replace(/js\/i18n\.js.*$/, "");
   }
+  const BASE = baseUrl();
 
   function get(obj, path) {
-    return path.split(".").reduce((acc, key) => (acc && key in acc ? acc[key] : null), obj);
+    return path.split(".").reduce((acc, key) => (acc && typeof acc === "object" && key in acc ? acc[key] : null), obj);
+  }
+
+  function safeStorage(fn) {
+    try { return fn(); } catch (_) { return null; }
   }
 
   function detectLang() {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = safeStorage(() => localStorage.getItem(STORAGE_KEY));
     if (stored && SUPPORTED.includes(stored)) return stored;
-    // HerSafe currently serves Egypt only — default to Arabic regardless of
-    // browser locale, but still honor English if the person explicitly
-    // switches (persisted above via STORAGE_KEY).
-    return "ar";
+    return "ar"; // HerSafe serves Egypt — Arabic by default.
   }
 
+  function setDirection(lang) {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = RTL_LANGS.includes(lang) ? "rtl" : "ltr";
+  }
+
+  // Set direction right now, before the body is parsed.
+  setDirection(detectLang());
+
   async function loadDict(lang) {
-    const res = await fetch(getPath(lang));
+    if (cache[lang]) return cache[lang];
+    const res = await fetch(BASE + "translations/" + lang + ".json");
     if (!res.ok) throw new Error("Failed to load translations for " + lang);
-    return res.json();
+    cache[lang] = await res.json();
+    return cache[lang];
+  }
+
+  function applyTo(root, dict) {
+    if (!dict || !root || !root.querySelectorAll) return;
+    const nodes = [];
+    if (root.nodeType === 1 && root.matches("[data-i18n],[data-i18n-placeholder],[data-i18n-aria-label],[data-i18n-title]")) nodes.push(root);
+    root.querySelectorAll("[data-i18n],[data-i18n-placeholder],[data-i18n-aria-label],[data-i18n-title]").forEach((n) => nodes.push(n));
+    nodes.forEach((el) => {
+      let v;
+      if ((v = el.getAttribute("data-i18n")) && (v = get(dict, v)) != null) {
+        if (el.textContent !== v) el.textContent = v;
+      }
+      if ((v = el.getAttribute("data-i18n-placeholder")) && (v = get(dict, v)) != null) el.setAttribute("placeholder", v);
+      if ((v = el.getAttribute("data-i18n-aria-label")) && (v = get(dict, v)) != null) el.setAttribute("aria-label", v);
+      if ((v = el.getAttribute("data-i18n-title")) && (v = get(dict, v)) != null) el.setAttribute("title", v);
+    });
   }
 
   function applyDict(dict) {
-    document.querySelectorAll("[data-i18n]").forEach((el) => {
-      const val = get(dict, el.getAttribute("data-i18n"));
-      if (val != null) el.textContent = val;
-    });
-    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
-      const val = get(dict, el.getAttribute("data-i18n-placeholder"));
-      if (val != null) el.setAttribute("placeholder", val);
-    });
-    document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
-      const val = get(dict, el.getAttribute("data-i18n-aria-label"));
-      if (val != null) el.setAttribute("aria-label", val);
-    });
-    const title = get(dict, "meta.title");
-    const desc = get(dict, "meta.description");
-    if (title) document.title = title;
-    if (desc) {
-      const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) metaDesc.setAttribute("content", desc);
+    applying = true;
+    try {
+      applyTo(document, dict);
+      const title = get(dict, "meta.title");
+      const desc = get(dict, "meta.description");
+      const pageKey = document.body && document.body.getAttribute("data-page");
+      const pageTitle = pageKey ? get(dict, "meta.pages." + pageKey) : null;
+      if (pageTitle) document.title = pageTitle;
+      else if (title) document.title = title;
+      if (desc) {
+        const m = document.querySelector('meta[name="description"]');
+        if (m) m.setAttribute("content", desc);
+      }
+      // Language button always shows the OTHER language.
+      document.querySelectorAll("[data-action='toggle-lang']").forEach((btn) => {
+        const label = get(dict, "common.language");
+        if (label) btn.textContent = label;
+        const aria = get(dict, "common.switch_language");
+        if (aria) btn.setAttribute("aria-label", aria);
+      });
+    } finally {
+      applying = false;
     }
   }
 
+  function startObserver() {
+    if (observer || !window.MutationObserver) return;
+    observer = new MutationObserver((mutations) => {
+      if (applying || !window.HERSAFE_DICT) return;
+      applying = true;
+      try {
+        mutations.forEach((m) => {
+          m.addedNodes.forEach((n) => {
+            if (n.nodeType === 1) applyTo(n, window.HERSAFE_DICT);
+          });
+        });
+      } finally {
+        applying = false;
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  let current = null;
   async function setLang(lang) {
-    if (!SUPPORTED.includes(lang)) lang = "en";
-    const isRtl = RTL_LANGS.includes(lang);
-    document.documentElement.lang = lang;
-    document.documentElement.dir = isRtl ? "rtl" : "ltr";
-    localStorage.setItem(STORAGE_KEY, lang);
+    if (!SUPPORTED.includes(lang)) lang = "ar";
+    current = lang;
+    setDirection(lang);
+    safeStorage(() => localStorage.setItem(STORAGE_KEY, lang));
+    let dict = {};
     try {
-      const dict = await loadDict(lang);
-      window.HERSAFE_DICT = dict;
-      applyDict(dict);
-      document.dispatchEvent(new CustomEvent("hersafe:i18n-ready", { detail: { lang, dict } }));
+      dict = await loadDict(lang);
     } catch (err) {
       console.error(err);
     }
+    if (current !== lang) return; // a newer switch won the race
+    window.HERSAFE_DICT = dict;
+    window.HERSAFE_LANG = lang;
+    applyDict(dict);
+    startObserver();
+    document.dispatchEvent(new CustomEvent("hersafe:i18n-ready", { detail: { lang, dict } }));
   }
 
-  function t(path) {
-    return (window.HERSAFE_DICT && get(window.HERSAFE_DICT, path)) || path;
+  function t(path, fallback) {
+    const v = window.HERSAFE_DICT ? get(window.HERSAFE_DICT, path) : null;
+    if (typeof v === "string") return v;
+    return fallback != null ? fallback : "";
   }
 
   function toggleLang() {
-    const current = document.documentElement.lang || "en";
-    setLang(current === "en" ? "ar" : "en");
+    setLang((document.documentElement.lang || "ar") === "en" ? "ar" : "en");
   }
 
-  window.HerSafeI18n = { setLang, toggleLang, t, SUPPORTED };
+  window.HerSafeI18n = { setLang, toggleLang, t, apply: (root) => applyTo(root || document, window.HERSAFE_DICT), SUPPORTED };
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function boot() {
     setLang(detectLang());
-  });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 
-  // Event delegation instead of querySelectorAll+addEventListener: this
-  // works even for buttons injected later (e.g. the mobile drawer, added
-  // by bottom-nav.js after this file's own DOMContentLoaded already ran),
-  // and can't silently stop working if script load order ever changes.
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-action='toggle-lang']")) toggleLang();
   });

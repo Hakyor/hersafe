@@ -92,7 +92,7 @@
     drawFn(canvas);
   }
 
-  document.addEventListener("DOMContentLoaded", load);
+  document.addEventListener("hersafe:i18n-ready", load);
   window.addEventListener("resize", () => {
     clearTimeout(window._hsResizeTimer);
     window._hsResizeTimer = setTimeout(load, 200);

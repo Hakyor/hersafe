@@ -28,6 +28,8 @@
     campaigns: "safety",
     "safe-route": "map",
     support: "safety",
+    blackmail: "safety",
+    volunteer: "safety",
     guide: "safety",
     report: "report",
   };
@@ -102,10 +104,12 @@
       <a href="suggest-help-place.html" data-i18n="nav.suggest_place">Suggest a Help Place</a>
       <a href="leaderboard.html" data-i18n="nav.leaderboard">Leaderboard</a>
       <a href="statistics.html" data-i18n="nav.statistics">Statistics</a>
+      <a href="volunteer.html" data-i18n="nav.volunteer">Volunteer</a>
 
       <span class="hs-drawer-section-label" data-i18n="nav.section_resources">Safety Resources</span>
       <a href="guide.html" data-i18n="nav.guide">Safety Guide</a>
       <a href="support.html" data-i18n="nav.support">After Harassment</a>
+      <a href="blackmail.html" data-i18n="nav.blackmail">Blackmail Help</a>
       <a href="online-safety.html" data-i18n="nav.online_safety">Online Safety</a>
       <a href="campaigns.html" data-i18n="nav.campaigns">Campaigns</a>
 
@@ -116,7 +120,7 @@
 
       <hr style="border-color:var(--border);margin:12px 0" />
       <button type="button" class="hs-drawer-action" data-action="sign-out" data-auth-signed-in hidden data-i18n="auth.sign_out">Sign out</button>
-      <button type="button" class="hs-drawer-action" data-action="toggle-lang" data-i18n="common.language">العربية</button>
+      <button type="button" class="hs-drawer-action" data-action="toggle-lang">العربية</button>
       <button type="button" class="hs-drawer-action" data-action="toggle-theme">
         <span data-theme-icon></span> <span data-i18n="common.theme_light">Light</span> / <span data-i18n="common.theme_dark">Dark</span>
       </button>
@@ -131,9 +135,7 @@
     document.body.appendChild(overlay);
     document.body.appendChild(drawer);
 
-    if (window.HERSAFE_DICT) {
-      document.dispatchEvent(new CustomEvent("hersafe:i18n-ready", { detail: { dict: window.HERSAFE_DICT } }));
-    }
+    if (window.HerSafeI18n) HerSafeI18n.apply(document.getElementById("hs-drawer"));
     if (window.HerSafeTheme) window.HerSafeTheme.apply(document.documentElement.getAttribute("data-theme") || window.HerSafeTheme.detect());
   }
 
@@ -182,10 +184,12 @@
           { href: "suggest-help-place.html", i18nKey: "nav.suggest_place", label: "Suggest a Help Place" },
           { href: "leaderboard.html", i18nKey: "nav.leaderboard", label: "Leaderboard" },
           { href: "statistics.html", i18nKey: "nav.statistics", label: "Statistics" },
+          { href: "volunteer.html", i18nKey: "nav.volunteer", label: "Volunteer" },
         ])}
         ${group("resources", "nav.section_resources", "Safety Resources", [
           { href: "guide.html", i18nKey: "nav.guide", label: "Safety Guide" },
           { href: "support.html", i18nKey: "nav.support", label: "After Harassment" },
+          { href: "blackmail.html", i18nKey: "nav.blackmail", label: "Blackmail Help" },
           { href: "online-safety.html", i18nKey: "nav.online_safety", label: "Online Safety" },
           { href: "campaigns.html", i18nKey: "nav.campaigns", label: "Campaigns" },
         ])}

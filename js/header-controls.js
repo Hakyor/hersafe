@@ -1,45 +1,42 @@
 /**
  * HerSafe header controls guarantee.
- * Several pages were hand-written without a language toggle in their
- * header (relying only on the mobile drawer, which is hidden on desktop
- * ≥860px). This fills in whatever's missing so every page works the same
- * way regardless of what its own HTML happens to contain.
+ * Every page gets the same header controls (theme + language) in the same
+ * order, even if its hand-written HTML omitted them.
  */
 (function () {
-  function ensureButton(container, selector, html, beforeSelector) {
-    if (container.querySelector(selector)) return;
+  function makeBtn(html) {
     const wrapper = document.createElement("div");
     wrapper.innerHTML = html.trim();
-    const el = wrapper.firstElementChild;
-    const beforeEl = beforeSelector ? container.querySelector(beforeSelector) : null;
-    if (beforeEl) container.insertBefore(el, beforeEl);
-    else container.appendChild(el);
+    return wrapper.firstElementChild;
   }
 
   function run() {
     document.querySelectorAll(".header-actions").forEach((actions) => {
-      ensureButton(
-        actions,
-        "[data-action='toggle-theme']",
-        `<button class="icon-btn" data-action="toggle-theme" aria-label="Toggle dark mode"><span data-theme-icon></span></button>`,
-        ".nav-toggle"
-      );
-      ensureButton(
-        actions,
-        "[data-action='toggle-lang']",
-        `<button class="icon-btn" data-action="toggle-lang" data-i18n="common.language" aria-label="Toggle language">العربية</button>`,
-        ".nav-toggle"
-      );
+      const toggle = actions.querySelector(".nav-toggle");
+      let theme = actions.querySelector("[data-action='toggle-theme']");
+      let lang = actions.querySelector("[data-action='toggle-lang']");
+
+      if (!theme) {
+        theme = makeBtn(`<button class="icon-btn" data-action="toggle-theme" aria-label="Toggle dark mode"><span data-theme-icon></span></button>`);
+        actions.insertBefore(theme, toggle || null);
+      }
+      if (!lang) {
+        lang = makeBtn(`<button type="button" class="lang-btn" data-action="toggle-lang">العربية</button>`);
+        actions.insertBefore(lang, toggle || null);
+      }
+      lang.classList.remove("icon-btn");
+      lang.classList.add("lang-btn");
+      lang.removeAttribute("data-i18n"); // label is managed by i18n.js (always the OTHER language)
+
+      // Consistent order: [auth] [lang] [theme] [menu]
+      actions.insertBefore(lang, theme);
+      if (toggle) actions.appendChild(toggle);
     });
 
-    // Apply current translations to anything just injected.
+    if (window.HerSafeI18n) HerSafeI18n.apply(document);
     if (window.HERSAFE_DICT) {
-      const dict = window.HERSAFE_DICT;
-      const get = (obj, path) => path.split(".").reduce((acc, key) => (acc && key in acc ? acc[key] : null), obj);
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const val = get(dict, el.getAttribute("data-i18n"));
-        if (val != null) el.textContent = val;
-      });
+      const label = HerSafeI18n.t("common.language");
+      document.querySelectorAll("[data-action='toggle-lang']").forEach((b) => { if (label) b.textContent = label; });
     }
     if (window.HerSafeTheme) window.HerSafeTheme.apply(window.HerSafeTheme.detect());
   }
